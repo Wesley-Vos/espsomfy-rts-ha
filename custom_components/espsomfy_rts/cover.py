@@ -9,11 +9,10 @@ from typing import Any, Final
 import voluptuous as vol
 
 from homeassistant.components.cover import (
-    ATTR_POSITION,
-    ATTR_TILT_POSITION,
     CoverDeviceClass,
     CoverEntity,
     CoverEntityFeature,
+    CoverServiceArgument,
 )
 from homeassistant.components.group.cover import CoverGroup
 from homeassistant.config_entries import ConfigEntry
@@ -77,11 +76,11 @@ ALLOWED_COMMAND = [
 ]
 
 POSITION_SERVICE_SCHEMA: Final = make_entity_service_schema(
-    {vol.Required(ATTR_POSITION): vol.All(vol.Coerce(int), vol.Range(min=0, max=100))}
+    {vol.Required(CoverServiceArgument.POSITION): vol.All(vol.Coerce(int), vol.Range(min=0, max=100))}
 )
 TILT_POSITION_SERVICE_SCHEMA: Final = make_entity_service_schema(
     {
-        vol.Required(ATTR_TILT_POSITION): vol.All(
+        vol.Required(CoverServiceArgument.TILT_POSITION): vol.All(
             vol.Coerce(int), vol.Range(min=0, max=100)
         )
     }
@@ -743,11 +742,11 @@ class ESPSomfyShade(ESPSomfyShadeEntity, CoverEntity):
         """Set the tilt postion."""
         if self._flip_position is True:
             await self._controller.api.position_tilt(
-                self._shade_id, int(kwargs[ATTR_TILT_POSITION])
+                self._shade_id, int(kwargs[CoverServiceArgument.TILT_POSITION])
             )
         else:
             await self._controller.api.position_tilt(
-                self._shade_id, 100 - int(kwargs[ATTR_TILT_POSITION])
+                self._shade_id, 100 - int(kwargs[CoverServiceArgument.TILT_POSITION])
             )
 
     async def async_open_cover_tilt(self, **kwargs: Any) -> None:
@@ -773,20 +772,20 @@ class ESPSomfyShade(ESPSomfyShadeEntity, CoverEntity):
         if self._flip_position is True:
             if self._attr_device_class == CoverDeviceClass.AWNING:
                 await self._controller.api.position_shade(
-                    self._shade_id, 100 - int(kwargs[ATTR_POSITION])
+                    self._shade_id, 100 - int(kwargs[CoverServiceArgument.POSITION])
                 )
             else:
                 await self._controller.api.position_shade(
-                    self._shade_id, int(kwargs[ATTR_POSITION])
+                    self._shade_id, int(kwargs[CoverServiceArgument.POSITION])
                 )
             return
         if self._attr_device_class == CoverDeviceClass.AWNING:
             await self._controller.api.position_shade(
-                self._shade_id, int(kwargs[ATTR_POSITION])
+                self._shade_id, int(kwargs[CoverServiceArgument.POSITION])
             )
         else:
             await self._controller.api.position_shade(
-                self._shade_id, 100 - int(kwargs[ATTR_POSITION])
+                self._shade_id, 100 - int(kwargs[CoverServiceArgument.POSITION])
             )
 
     async def async_open_cover(self, **kwargs: Any) -> None:
@@ -832,26 +831,26 @@ class ESPSomfyShade(ESPSomfyShadeEntity, CoverEntity):
         if self._flip_position is True:
             if self._attr_device_class == CoverDeviceClass.AWNING:
                 await self._controller.api.set_current_position(
-                    self._shade_id, 100 - int(kwargs[ATTR_POSITION])
+                    self._shade_id, 100 - int(kwargs[CoverServiceArgument.POSITION])
                 )
             else:
                 await self._controller.api.set_current_position(
-                    self._shade_id, int(kwargs[ATTR_POSITION])
+                    self._shade_id, int(kwargs[CoverServiceArgument.POSITION])
                 )
             return
         if self._attr_device_class == CoverDeviceClass.AWNING:
             await self._controller.api.set_current_position(
-                self._shade_id, int(kwargs[ATTR_POSITION])
+                self._shade_id, int(kwargs[CoverServiceArgument.POSITION])
             )
         else:
             await self._controller.api.set_current_position(
-                self._shade_id, 100 - int(kwargs[ATTR_POSITION])
+                self._shade_id, 100 - int(kwargs[CoverServiceArgument.POSITION])
             )
 
     async def async_set_current_tilt_position(self, **kwargs: Any) -> None:
         """Set the current tilt position for the device without moving it."""
         await self._controller.api.set_current_tilt_position(
-            self._shade_id, int(kwargs[ATTR_TILT_POSITION])
+            self._shade_id, int(kwargs[CoverServiceArgument.TILT_POSITION])
         )
 
     async def async_set_sunny(self, **kwargs: Any) -> None:
